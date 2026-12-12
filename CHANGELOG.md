@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New model: `qwen4-35b-a3b` (Qwen4-35B-A3B MoE, Q4_K_M, Apache 2.0) with 128K context on 2x T4. It pins its own
+  `llama.cpp` build (`b12973`, the first with `qwen4_moe`), so every other model keeps the global build; the 20B PLE
+  n-gram table stays lazy-loaded from disk, which is what makes the Q4 weights fit.
+
 ## 0.3.6 (2026-12-03)
 
 - `kllm connect` sets up Qwen Code: it adds a `kllm` provider to `~/.qwen/settings.json`, selects it, and puts the

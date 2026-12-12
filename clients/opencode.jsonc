@@ -141,6 +141,14 @@
           "limit": { "context": 262144, "output": 32768 }
         },
 
+        // --- Qwen4 MoE Models ---
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B A3B (thinking, 128K)",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+
         // --- Fast Coding Models ---
         "qwen3-coder-30b-abliterated": {
           "name": "Qwen3-Coder 30B Abliterated (fast, 96K)",

@@ -25,6 +25,8 @@
 #               warmup, size_multiple, max_frames, max_n. Request fields override them per call.
 #   Image/video backends run one request at a time; call them on the relay at
 #   /v1/images/generations and /v1/videos/generations (see README "Any model: chat, image, video").
+#   llamacpp_build  per-model llama.cpp release tag (prebuilt CUDA tarball, e.g. b12973); lets one model A/B a
+#               newer build while every other model keeps config.yaml's build. Unset = config.yaml's build.
 #
 # Models marked "unverified" have correct files (checked on HF) but were not benchmarked on kllm.
 
@@ -870,3 +872,15 @@ models:
     desc: "Mixtral-8x22B-v0.1 MoE compressed 3-stage pipeline (3 nodes, 6x T4, only 2 WAN hops). Lowest latency MoE pipeline. ~75 tok/s via GCP hub."
     tags: [swarm, moe, 141b, mixtral, 3stage, fast]
 
+  qwen4-35b-a3b:                            # Qwen4-35B-A3B MoE (thinking) — Q4_K_M, 3 shards, 20B PLE table lazy
+    hf: ggml-org/Qwen4-35B-A3B-GGUF
+    quant: Q4_K_M                           # 3 shards (…-00001/2/3-of-00003, 32.9 GB); -hf downloads the whole set
+    llamacpp_build: b12973                  # first llama.cpp release with qwen4_moe (PR #33626); other models keep b11425
+    vram_gb: 26
+    ctx: 131072                             # 128K with q8_0 KV (kernel default) ~1.8 GB; 256K does not fit 2xT4
+    args: ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0",
+           "--reasoning-format", "deepseek", "--reasoning-budget", "8192",
+           "-ub", "1024",                   # prefill batch; -b 2048 and q8_0 KV are already the kernel defaults
+           "-sm", "tensor", "--spec-type", "ngram-mod"]
+    desc: "Qwen4-35B-A3B MoE (Apache 2.0, 3B active) at Q4_K_M — 128K context. The 20B PLE n-gram table stays lazy-loaded from disk, so ~22 GB of active weights sit in VRAM. Needs its own llama.cpp build (b12973+)."
+    tags: [thinking, long-context, moe, clean, unverified]
